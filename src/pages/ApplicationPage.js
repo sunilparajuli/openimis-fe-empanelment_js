@@ -136,6 +136,11 @@ export default function ApplicationPage() {
       {error && <Alert severity="error" style={{ marginBottom: 12 }}>{error}</Alert>}
       {message && <Alert severity="success" style={{ marginBottom: 12 }} onClose={() => setMessage(null)}>{message}</Alert>}
 
+      {step === 0 && !locked && application.prefilled && application.prefilled.length > 0 && (
+        <Box mb={2}>
+          <Alert severity="info">{formatMessage("wizard.prefilled")}</Alert>
+        </Box>
+      )}
       {step === 0 && (
         <ProfileStep value={profile} light={light} readOnly={locked}
           onChange={(patch) => setProfile((p) => ({ ...p, ...patch }))} />

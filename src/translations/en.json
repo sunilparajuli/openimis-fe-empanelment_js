@@ -154,5 +154,7 @@
   "empanelment.changePassword.mismatch": "The two new passwords are not the same.",
   "empanelment.changePassword.save": "Save password",
   "empanelment.changePassword.cancel": "Cancel",
-  "empanelment.auth.passwordChanged": "Your password was changed. Log in with your new password."
+  "empanelment.auth.passwordChanged": "Your password was changed. Log in with your new password.",
+  "empanelment.applications.hfCodeLinked": "This account belongs to this health facility.",
+  "empanelment.wizard.prefilled": "Part of the profile was filled in from the record HIB holds for your health facility. Please check every value and correct what is out of date."
 }

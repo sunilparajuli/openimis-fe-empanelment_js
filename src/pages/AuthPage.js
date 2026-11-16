@@ -27,7 +27,7 @@ export default function AuthPage() {
       });
       setSession({
         token: data.token, email: data.email, facility_name: data.facility_name,
-        must_change_password: !!data.must_change_password,
+        must_change_password: !!data.must_change_password, hf_code: data.hf_code || "",
       });
       history.push(`/${ROUTE_APPLICATIONS}`);
     } catch (err) {

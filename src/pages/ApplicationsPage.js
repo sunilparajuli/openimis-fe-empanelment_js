@@ -17,7 +17,7 @@ export default function ApplicationsPage() {
   const [items, setItems] = useState(null);
   const [error, setError] = useState(null);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ category: "", application_type: "N", hf_code: "" });
+  const [form, setForm] = useState({ category: "", application_type: "N", hf_code: session?.hf_code || "" });
 
   const load = useCallback(async () => {
     try {
@@ -56,6 +56,7 @@ export default function ApplicationsPage() {
     history.push(to);
   };
 
+  const linkedCode = session?.hf_code || "";
   const needsCode = form.application_type !== "N";
   return (
     <PublicLayout
@@ -137,15 +138,21 @@ export default function ApplicationsPage() {
               onChange={(e) => setForm({ ...form, application_type: e.target.value })}>
               {APPLICATION_TYPES.map((t) => <MenuItem key={t} value={t}>{formatMessage(`type.${t}`)}</MenuItem>)}
             </TextField>
-            {needsCode && (
-              <TextField required label={formatMessage("applications.hfCode")} helperText={formatMessage("applications.hfCodeHelp")}
-                value={form.hf_code} onChange={(e) => setForm({ ...form, hf_code: e.target.value })} />
+            {linkedCode ? (
+              // the account was given to this health facility by HIB: the code is fixed and the profile is filled in
+              <TextField disabled label={formatMessage("applications.hfCode")} helperText={formatMessage("applications.hfCodeLinked")}
+                value={linkedCode} />
+            ) : (
+              needsCode && (
+                <TextField required label={formatMessage("applications.hfCode")} helperText={formatMessage("applications.hfCodeHelp")}
+                  value={form.hf_code} onChange={(e) => setForm({ ...form, hf_code: e.target.value })} />
+              )
             )}
           </Box>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpen(false)}>{formatMessage("applications.cancel")}</Button>
-          <Button color="primary" variant="contained" onClick={create} disabled={!form.category || (needsCode && !form.hf_code.trim())}>
+          <Button color="primary" variant="contained" onClick={create} disabled={!form.category || (!linkedCode && needsCode && !form.hf_code.trim())}>
             {formatMessage("applications.create")}
           </Button>
         </DialogActions>

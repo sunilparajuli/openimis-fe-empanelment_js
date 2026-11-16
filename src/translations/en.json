@@ -3,7 +3,6 @@
   "empanelment.mainMenu.applications": "Applications",
   "empanelment.loginLink": "Hospital Empanelment",
   "empanelment.loginLink.hint": "Apply for listing or renewal of a health facility",
-
   "empanelment.home.title": "Hospital Empanelment",
   "empanelment.home.intro": "Apply online to have your health facility listed with the Health Insurance Board, renew an existing listing, or follow the status of an application.",
   "empanelment.home.apply": "Apply / continue an application",
@@ -14,7 +13,6 @@
   "empanelment.home.step3": "3. Upload the documents",
   "empanelment.home.step4": "4. Submit the application (an Application ID is generated and the form is locked)",
   "empanelment.home.step5": "5. HIB verifies the documents and decides",
-
   "empanelment.auth.login": "Log in",
   "empanelment.auth.register": "Create account",
   "empanelment.auth.email": "Email",
@@ -25,7 +23,6 @@
   "empanelment.auth.submitLogin": "Log in",
   "empanelment.auth.submitRegister": "Create account",
   "empanelment.auth.logout": "Log out",
-
   "empanelment.applications.title": "My applications",
   "empanelment.applications.new": "New application",
   "empanelment.applications.none": "You have no application yet.",
@@ -37,7 +34,6 @@
   "empanelment.applications.hfCodeHelp": "Required to renew, upgrade, add services or change the name of a listed facility",
   "empanelment.applications.category": "Category of the facility",
   "empanelment.applications.type": "What do you apply for?",
-
   "empanelment.category.GOV": "Government (basic / city hospital)",
   "empanelment.category.PRV": "Private",
   "empanelment.category.COM": "Community",
@@ -53,7 +49,6 @@
   "empanelment.status.R": "Returned",
   "empanelment.status.A": "Approved",
   "empanelment.status.X": "Rejected",
-
   "empanelment.wizard.step.profile": "Facility profile",
   "empanelment.wizard.step.documents": "Documents",
   "empanelment.wizard.step.submit": "Review and submit",
@@ -73,7 +68,6 @@
   "empanelment.wizard.missing": "Still missing",
   "empanelment.wizard.submitted": "Submitted. Keep your Application ID to follow the status.",
   "empanelment.wizard.history": "History",
-
   "empanelment.profile.name": "Name of the health facility",
   "empanelment.profile.hfCode": "Code of the health facility",
   "empanelment.profile.province": "Province",
@@ -90,7 +84,6 @@
   "empanelment.profile.bankAccountNumber": "Bank account number",
   "empanelment.profile.approvedBeds": "Approved operational beds (as per the concerned authority)",
   "empanelment.profile.select": "Select",
-
   "empanelment.documents.required": "Required",
   "empanelment.documents.optional": "Optional",
   "empanelment.documents.upload": "Upload",
@@ -100,12 +93,10 @@
   "empanelment.documents.hint": "PDF, JPG or PNG, up to 10 MB",
   "empanelment.documents.uploaded": "Uploaded",
   "empanelment.documents.blocking": "An expired document stops the application",
-
   "empanelment.track.title": "Track an application",
   "empanelment.track.applicationNo": "Application ID",
   "empanelment.track.email": "Email of the account",
   "empanelment.track.search": "Show the status",
-
   "empanelment.staff.title": "Empanelment applications",
   "empanelment.staff.search": "Application ID, facility, code or email",
   "empanelment.staff.status": "Status",
@@ -129,5 +120,38 @@
   "empanelment.staff.confirm": "Confirm",
   "empanelment.staff.cancel": "Cancel",
   "empanelment.staff.back": "Back to the list",
-  "empanelment.staff.noRight": "You do not have the right to decide on applications."
+  "empanelment.staff.noRight": "You do not have the right to decide on applications.",
+  "empanelment.hfAccess.title": "Empanelment portal access",
+  "empanelment.hfAccess.hint": "The login this facility uses on the hospital empanelment portal. The password is not sent to the facility: hand it over yourself (phone, in person, letter).",
+  "empanelment.hfAccess.none": "This facility has no login yet.",
+  "empanelment.hfAccess.generate": "Generate access",
+  "empanelment.hfAccess.reset": "Reset password",
+  "empanelment.hfAccess.loginEmail": "Login email",
+  "empanelment.hfAccess.password": "Temporary password",
+  "empanelment.hfAccess.mustChange": "The facility has not yet chosen its own password.",
+  "empanelment.hfAccess.changedAt": "Access last generated or reset",
+  "empanelment.hfAccess.generate.title": "Generate access",
+  "empanelment.hfAccess.generate.message": "A login for the empanelment portal is created for this facility with a temporary password.",
+  "empanelment.hfAccess.reset.title": "Reset password",
+  "empanelment.hfAccess.reset.message": "A new temporary password replaces the current one and every open session of the facility ends. The old password stops working.",
+  "empanelment.hfAccess.email": "Login email of the facility",
+  "empanelment.hfAccess.email.hint": "If this email already has an empanelment account without a facility, the account is linked and its password is left unchanged.",
+  "empanelment.hfAccess.confirm": "Confirm",
+  "empanelment.hfAccess.cancel": "Cancel",
+  "empanelment.hfAccess.done": "Done",
+  "empanelment.hfAccess.copy": "Copy password",
+  "empanelment.hfAccess.copied": "Copied",
+  "empanelment.hfAccess.issued.title": "Access ready",
+  "empanelment.hfAccess.issued.once": "Note the password now: it is shown only once and cannot be read again.",
+  "empanelment.hfAccess.issued.handOver": "The facility is asked to choose its own password at the first login.",
+  "empanelment.hfAccess.issued.linked": "The existing account {email} is now linked to this facility. Its password was not changed.",
+  "empanelment.changePassword.open": "Change password",
+  "empanelment.changePassword.title": "Change password",
+  "empanelment.changePassword.forced": "HIB gave you a temporary password. Choose your own password to continue.",
+  "empanelment.changePassword.current": "Current password",
+  "empanelment.changePassword.new": "New password",
+  "empanelment.changePassword.repeat": "Repeat the new password",
+  "empanelment.changePassword.mismatch": "The two new passwords are not the same.",
+  "empanelment.changePassword.save": "Save password",
+  "empanelment.changePassword.cancel": "Cancel"
 }

@@ -3,6 +3,8 @@ export const MODULE_NAME = "empanelment";
 // IMIS rights of the HIB reviewers (see the backend module configuration)
 export const RIGHT_EMPANELMENT_VIEW = 162001;
 export const RIGHT_EMPANELMENT_DECIDE = 162002;
+// the Edit Health Facility right of the location module: it also lets staff generate access / reset the password
+export const RIGHT_HEALTH_FACILITY_EDIT = 121103;
 
 export const CATEGORIES = ["GOV", "PRV", "COM", "EYE"];
 export const APPLICATION_TYPES = ["N", "R", "U", "S", "C"];

@@ -6,6 +6,7 @@ import {
 import { Alert } from "@material-ui/lab";
 import { useTranslations, useHistory } from "@openimis/fe-core";
 import PublicLayout from "../components/PublicLayout";
+import ChangePasswordDialog from "../components/ChangePasswordDialog";
 import { api, getSession, setSession } from "../api";
 import { APPLICATION_TYPES, CATEGORIES, ROUTE_APPLICATION, ROUTE_AUTH, ROUTE_HOME } from "../constants";
 
@@ -42,6 +43,9 @@ export default function ApplicationsPage() {
     }
   };
 
+  const mustChange = !!session?.must_change_password;
+  const [changingPassword, setChangingPassword] = useState(false);
+
   const logout = async () => {
     try {
       await api("logout/", { method: "POST" });
@@ -57,12 +61,26 @@ export default function ApplicationsPage() {
     <PublicLayout
       title={formatMessage("applications.title")}
       actions={
-        <Button color="inherit" size="small" onClick={logout}>
-          {session?.facility_name ? `${session.facility_name} · ` : ""}
-          {formatMessage("auth.logout")}
-        </Button>
+        <>
+          <Button color="inherit" size="small" onClick={() => setChangingPassword(true)}>
+            {formatMessage("changePassword.open")}
+          </Button>
+          <Button color="inherit" size="small" onClick={logout}>
+            {session?.facility_name ? `${session.facility_name} · ` : ""}
+            {formatMessage("auth.logout")}
+          </Button>
+        </>
       }
     >
+      <ChangePasswordDialog
+        open={mustChange || changingPassword}
+        forced={mustChange}
+        onClose={() => setChangingPassword(false)}
+        onDone={() => {
+          setSession({ ...session, must_change_password: false });
+          setChangingPassword(false);
+        }}
+      />
       {error && <Alert severity="error">{error}</Alert>}
       <Box mb={2}>
         <Button variant="contained" color="primary" onClick={() => setOpen(true)}>

@@ -25,7 +25,10 @@ export default function AuthPage() {
         auth: false,
         body: tab === 0 ? { email: form.email, password: form.password } : form,
       });
-      setSession({ token: data.token, email: data.email, facility_name: data.facility_name });
+      setSession({
+        token: data.token, email: data.email, facility_name: data.facility_name,
+        must_change_password: !!data.must_change_password,
+      });
       history.push(`/${ROUTE_APPLICATIONS}`);
     } catch (err) {
       setError(err.message);

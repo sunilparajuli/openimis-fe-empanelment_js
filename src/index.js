@@ -8,6 +8,7 @@ import ApplicationPage from "./pages/ApplicationPage";
 import TrackPage from "./pages/TrackPage";
 import StaffApplicationsPage from "./pages/StaffApplicationsPage";
 import StaffApplicationPage from "./pages/StaffApplicationPage";
+import HealthFacilityAccessPanel from "./components/HealthFacilityAccessPanel";
 import {
   RIGHT_EMPANELMENT_VIEW,
   ROUTE_APPLICATION,
@@ -30,6 +31,8 @@ const DEFAULT_CONFIG = {
     { path: ROUTE_TRACK, component: TrackPage },
   ],
   "core.LoginPage": [LoginPageLink],
+  // a panel on the health facility page: generate the login of the facility / reset its password
+  "location.HealthFacility": [HealthFacilityAccessPanel],
   // the HIB part: IMIS login and rights
   "core.Router": [
     { path: ROUTE_STAFF_APPLICATIONS, component: StaffApplicationsPage, requiredRights: [RIGHT_EMPANELMENT_VIEW] },

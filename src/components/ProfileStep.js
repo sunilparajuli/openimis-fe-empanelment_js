@@ -22,6 +22,7 @@ export default function ProfileStep({ value, onChange, readOnly, light }) {
   const [provinces, setProvinces] = useState([]);
   const [districts, setDistricts] = useState([]);
   const [localLevels, setLocalLevels] = useState([]);
+  const [wards, setWards] = useState([]);
 
   useEffect(() => {
     if (!light) api("locations/", { auth: false }).then(setProvinces).catch(() => {});
@@ -34,6 +35,10 @@ export default function ProfileStep({ value, onChange, readOnly, light }) {
     if (value.district_id) api(`locations/?parent_id=${value.district_id}`, { auth: false }).then(setLocalLevels).catch(() => {});
     else setLocalLevels([]);
   }, [value.district_id]);
+  useEffect(() => {
+    if (value.local_level_id) api(`locations/?parent_id=${value.local_level_id}`, { auth: false }).then(setWards).catch(() => {});
+    else setWards([]);
+  }, [value.local_level_id]);
 
   const pick = (idField, nameField, list, reset) => (e) => {
     const id = e.target.value;
@@ -65,24 +70,31 @@ export default function ProfileStep({ value, onChange, readOnly, light }) {
       )}
       <Grid item xs={12} sm={4}>
         <TextField {...common} select required label={formatMessage("profile.province")} value={value.province_id || ""}
-          onChange={pick("province_id", "province_name", provinces, { district_id: null, district_name: "", local_level_id: null, local_level_name: "" })}>
+          onChange={pick("province_id", "province_name", provinces, { district_id: null, district_name: "", local_level_id: null, local_level_name: "", ward: "" })}>
           {provinces.map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
         </TextField>
       </Grid>
       <Grid item xs={12} sm={4}>
         <TextField {...common} select required label={formatMessage("profile.district")} value={value.district_id || ""} disabled={readOnly || !value.province_id}
-          onChange={pick("district_id", "district_name", districts, { local_level_id: null, local_level_name: "" })}>
+          onChange={pick("district_id", "district_name", districts, { local_level_id: null, local_level_name: "", ward: "" })}>
           {districts.map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
         </TextField>
       </Grid>
       <Grid item xs={12} sm={4}>
         <TextField {...common} select required label={formatMessage("profile.localLevel")} value={value.local_level_id || ""} disabled={readOnly || !value.district_id}
-          onChange={pick("local_level_id", "local_level_name", localLevels, {})}>
+          onChange={pick("local_level_id", "local_level_name", localLevels, { ward: "" })}>
           {localLevels.map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
         </TextField>
       </Grid>
       <Grid item xs={12} sm={2}>
-        <TextField {...common} label={formatMessage("profile.ward")} value={value.ward || ""} onChange={text("ward")} />
+        {/* the wards of the chosen local level; a value that is not in the list (typed before, or filled in from the
+            facility record) stays selectable */}
+        <TextField {...common} select label={formatMessage("profile.ward")} value={value.ward || ""}
+          disabled={readOnly || !value.local_level_id} onChange={text("ward")}>
+          <MenuItem value=""><em>&nbsp;</em></MenuItem>
+          {(value.ward && !wards.some((w) => w.name === value.ward) ? [{ id: "current", name: value.ward }] : [])
+            .concat(wards).map((w) => <MenuItem key={w.id} value={w.name}>{w.name}</MenuItem>)}
+        </TextField>
       </Grid>
       {TEXT.map(([field, label, width, type]) => (
         <Grid item xs={12} sm={width} key={field}>

@@ -46,14 +46,14 @@ export default function ApplicationsPage() {
   const mustChange = !!session?.must_change_password;
   const [changingPassword, setChangingPassword] = useState(false);
 
-  const logout = async () => {
+  const logout = async (to = `/${ROUTE_HOME}`) => {
     try {
       await api("logout/", { method: "POST" });
     } catch (e) {
       /* the session is dropped anyway */
     }
     setSession(null);
-    history.push(`/${ROUTE_HOME}`);
+    history.push(to);
   };
 
   const needsCode = form.application_type !== "N";
@@ -65,7 +65,7 @@ export default function ApplicationsPage() {
           <Button color="inherit" size="small" onClick={() => setChangingPassword(true)}>
             {formatMessage("changePassword.open")}
           </Button>
-          <Button color="inherit" size="small" onClick={logout}>
+          <Button color="inherit" size="small" onClick={() => logout()}>
             {session?.facility_name ? `${session.facility_name} · ` : ""}
             {formatMessage("auth.logout")}
           </Button>
@@ -77,8 +77,14 @@ export default function ApplicationsPage() {
         forced={mustChange}
         onClose={() => setChangingPassword(false)}
         onDone={() => {
-          setSession({ ...session, must_change_password: false });
           setChangingPassword(false);
+          if (mustChange) {
+            // the first password change (after HIB generated or reset it): close the dialog and log out, the
+            // hospital signs in again with the password it has just chosen
+            logout(`/${ROUTE_AUTH}?passwordChanged=1`);
+          } else {
+            setSession({ ...session, must_change_password: false });
+          }
         }}
       />
       {error && <Alert severity="error">{error}</Alert>}

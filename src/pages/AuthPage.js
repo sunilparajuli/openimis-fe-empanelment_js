@@ -43,6 +43,11 @@ export default function AuthPage() {
         <Tab label={formatMessage("auth.login")} />
         <Tab label={formatMessage("auth.register")} />
       </Tabs>
+      {new URLSearchParams(window.location.search).get("passwordChanged") && (
+        <Box mt={2}>
+          <Alert severity="success">{formatMessage("auth.passwordChanged")}</Alert>
+        </Box>
+      )}
       <form onSubmit={submit}>
         <Box mt={2} display="flex" flexDirection="column" style={{ gap: 16 }}>
           {tab === 1 && (

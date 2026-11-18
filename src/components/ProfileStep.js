@@ -11,10 +11,13 @@ const TEXT = [
   ["focal_person_name", "profile.focalPersonName", 6],
   ["focal_person_phone", "profile.focalPersonPhone", 6],
   ["pan_number", "profile.panNumber", 4],
-  ["bank_name", "profile.bankName", 4],
-  ["bank_account_name", "profile.bankAccountName", 4],
-  ["bank_account_number", "profile.bankAccountNumber", 4],
 ];
+// the bank details, in the order of the bank section of the health facility page
+const BANK_TEXT = [
+  ["bank_account_name", "profile.bankAccountName"],
+  ["bank_account_number", "profile.bankAccountNumber"],
+];
+const bankLabel = (b) => (b.code && b.name ? `${b.code} - ${b.name}` : b.name || b.code || "");
 
 /** The facility profile: province, district and local level come from the IMIS locations. */
 export default function ProfileStep({ value, onChange, readOnly, light }) {
@@ -23,6 +26,8 @@ export default function ProfileStep({ value, onChange, readOnly, light }) {
   const [districts, setDistricts] = useState([]);
   const [localLevels, setLocalLevels] = useState([]);
   const [wards, setWards] = useState([]);
+  const [banks, setBanks] = useState([]);
+  const [branches, setBranches] = useState([]);
 
   useEffect(() => {
     if (!light) api("locations/", { auth: false }).then(setProvinces).catch(() => {});
@@ -39,6 +44,14 @@ export default function ProfileStep({ value, onChange, readOnly, light }) {
     if (value.local_level_id) api(`locations/?parent_id=${value.local_level_id}`, { auth: false }).then(setWards).catch(() => {});
     else setWards([]);
   }, [value.local_level_id]);
+
+  useEffect(() => {
+    if (!light) api("banks/", { auth: false }).then(setBanks).catch(() => {});
+  }, [light]);
+  useEffect(() => {
+    if (value.bank_id) api(`bank-branches/?bank_id=${value.bank_id}`, { auth: false }).then(setBranches).catch(() => {});
+    else setBranches([]);
+  }, [value.bank_id]);
 
   const pick = (idField, nameField, list, reset) => (e) => {
     const id = e.target.value;
@@ -98,10 +111,35 @@ export default function ProfileStep({ value, onChange, readOnly, light }) {
       </Grid>
       {TEXT.map(([field, label, width, type]) => (
         <Grid item xs={12} sm={width} key={field}>
-          <TextField {...common} required={field !== "bank_name"} type={type || "text"} label={formatMessage(label)}
+          <TextField {...common} required type={type || "text"} label={formatMessage(label)}
             inputProps={type === "number" ? { min: 0 } : undefined} value={value[field] ?? ""} onChange={text(field)} />
         </Grid>
       ))}
+      {/* bank details, as in the bank section of the health facility page: the bank and its branch are chosen from
+          the banks of IMIS, then the account name and number */}
+      <Grid item xs={12}>
+        <Grid container spacing={2}>
+          <Grid item xs={12} sm={6}>
+            <TextField {...common} select label={formatMessage("profile.bankName")} value={value.bank_id || ""}
+              onChange={pick("bank_id", "bank_name", banks, { bank_branch_id: null, bank_branch_name: "" })}>
+              <MenuItem value=""><em>{formatMessage("profile.bankNone")}</em></MenuItem>
+              {banks.map((b) => <MenuItem key={b.id} value={b.id}>{bankLabel(b)}</MenuItem>)}
+            </TextField>
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField {...common} select label={formatMessage("profile.bankBranch")} value={value.bank_branch_id || ""}
+              disabled={readOnly || !value.bank_id} onChange={pick("bank_branch_id", "bank_branch_name", branches, {})}>
+              <MenuItem value=""><em>{formatMessage("profile.bankBranchNone")}</em></MenuItem>
+              {branches.map((b) => <MenuItem key={b.id} value={b.id}>{bankLabel(b)}</MenuItem>)}
+            </TextField>
+          </Grid>
+          {BANK_TEXT.map(([field, label]) => (
+            <Grid item xs={12} sm={6} key={field}>
+              <TextField {...common} required label={formatMessage(label)} value={value[field] ?? ""} onChange={text(field)} />
+            </Grid>
+          ))}
+        </Grid>
+      </Grid>
     </Grid>
   );
 }

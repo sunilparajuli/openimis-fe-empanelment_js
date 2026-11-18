@@ -13,7 +13,7 @@ const QUERY = `query($uuid: UUID!) {
   empanelmentApplication(uuid: $uuid) {
     uuid applicationNo applicationType category status name hfCode applicantEmail applicantPhone reviewerRemarks
     provinceName districtName localLevelName ward contactNumber officialEmail focalPersonName focalPersonPhone panNumber
-    bankName bankAccountName bankAccountNumber approvedBeds submittedAt
+    bankName bankBranchName bankAccountName bankAccountNumber approvedBeds submittedAt
     problems checklist
     documents { uuid typeCode typeName originalName size validUntil extra downloadUrl }
     events { action toStatus reviewerName remarks createdAt }
@@ -37,7 +37,7 @@ const PROFILE = [
   ["districtName", "profile.district"], ["localLevelName", "profile.localLevel"], ["ward", "profile.ward"],
   ["contactNumber", "profile.contactNumber"], ["officialEmail", "profile.officialEmail"],
   ["focalPersonName", "profile.focalPersonName"], ["focalPersonPhone", "profile.focalPersonPhone"],
-  ["panNumber", "profile.panNumber"], ["bankName", "profile.bankName"], ["bankAccountName", "profile.bankAccountName"],
+  ["panNumber", "profile.panNumber"], ["bankName", "profile.bankName"], ["bankBranchName", "profile.bankBranch"], ["bankAccountName", "profile.bankAccountName"],
   ["bankAccountNumber", "profile.bankAccountNumber"], ["approvedBeds", "profile.approvedBeds"],
 ];
 

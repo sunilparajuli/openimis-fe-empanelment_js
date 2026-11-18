@@ -10,8 +10,8 @@ import { ROUTE_APPLICATIONS, ROUTE_AUTH } from "../constants";
 
 const PROFILE_KEYS = [
   "name", "province_id", "district_id", "local_level_id", "province_name", "district_name", "local_level_name", "ward",
-  "contact_number", "official_email", "focal_person_name", "focal_person_phone", "pan_number", "bank_name",
-  "bank_account_name", "bank_account_number", "approved_beds",
+  "contact_number", "official_email", "focal_person_name", "focal_person_phone", "pan_number", "bank_id",
+  "bank_branch_id", "bank_account_name", "bank_account_number", "approved_beds",
 ];
 
 export default function ApplicationPage() {
@@ -58,7 +58,7 @@ export default function ApplicationPage() {
   const saveProfile = async () => {
     const body = {};
     (light ? ["name"] : PROFILE_KEYS).forEach((k) => {
-      body[k] = profile[k] ?? (["province_id", "district_id", "local_level_id", "approved_beds"].includes(k) ? null : "");
+      body[k] = profile[k] ?? (["province_id", "district_id", "local_level_id", "approved_beds", "bank_id", "bank_branch_id"].includes(k) ? null : "");
     });
     setBusy(true);
     setError(null);

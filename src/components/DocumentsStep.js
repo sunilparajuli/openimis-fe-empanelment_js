@@ -50,7 +50,11 @@ function DocumentRow({ uuid, item, doc, readOnly, onChanged }) {
           <Box>
             <Chip size="small" color={item.required ? "primary" : "default"}
               label={formatMessage(item.required ? "documents.required" : "documents.optional")} />
-            {item.blocking && <Chip size="small" style={{ marginLeft: 4 }} label={formatMessage("documents.blocking")} />}
+            {/* only a document with an expiry date can expire, and only some of them stop the application */}
+            {item.valid_until && item.blocking && (
+              <Chip size="small" style={{ marginLeft: 4 }} label={formatMessage("documents.blocking")} />
+            )}
+            {item.excel_only && <Chip size="small" style={{ marginLeft: 4 }} label={formatMessage("documents.excelOnly")} />}
           </Box>
         </Grid>
         <Grid item xs={12} md={5}>
@@ -79,7 +83,7 @@ function DocumentRow({ uuid, item, doc, readOnly, onChanged }) {
             <>
               <Button size="small" variant="outlined" component="label" disabled={busy}>
                 {formatMessage(doc ? "documents.replace" : "documents.upload")}
-                <input hidden type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => { upload(e.target.files[0]); e.target.value = ""; }} />
+                <input hidden type="file" accept={item.excel_only ? ".xlsx,.xls" : ".pdf,.jpg,.jpeg,.png"} onChange={(e) => { upload(e.target.files[0]); e.target.value = ""; }} />
               </Button>
               {doc && <Button size="small" color="secondary" disabled={busy} onClick={remove}>{formatMessage("documents.remove")}</Button>}
             </>

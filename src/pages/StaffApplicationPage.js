@@ -7,7 +7,7 @@ import { Alert } from "@material-ui/lab";
 import { useSelector } from "react-redux";
 import { useTranslations, useHistory, useParams } from "@openimis/fe-core";
 import { staffGraphql } from "../api";
-import { RIGHT_EMPANELMENT_DECIDE, ROUTE_STAFF_APPLICATIONS } from "../constants";
+import { RIGHT_EMPANELMENT_DECIDE, ROUTE_STAFF_APPLICATIONS, ROUTE_STAFF_FACILITIES } from "../constants";
 
 const QUERY = `query($uuid: UUID!) {
   empanelmentApplication(uuid: $uuid) {
@@ -88,7 +88,7 @@ export default function StaffApplicationPage() {
   const missingRequired = app.checklist.filter((c) => c.required && !c.uploaded);
   return (
     <Box p={2}>
-      <Button size="small" onClick={() => history.push(`/${ROUTE_STAFF_APPLICATIONS}`)}>{formatMessage("staff.back")}</Button>
+      <Button size="small" onClick={() => history.push(`/${new URLSearchParams(window.location.search).get("back") === "facilities" ? ROUTE_STAFF_FACILITIES : ROUTE_STAFF_APPLICATIONS}`)}>{formatMessage("staff.back")}</Button>
       <Paper style={{ padding: 16, marginTop: 8 }}>
         <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" style={{ gap: 8 }}>
           <Box>

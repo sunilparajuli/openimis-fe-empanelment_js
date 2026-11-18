@@ -8,6 +8,7 @@ import ApplicationPage from "./pages/ApplicationPage";
 import TrackPage from "./pages/TrackPage";
 import StaffApplicationsPage from "./pages/StaffApplicationsPage";
 import StaffApplicationPage from "./pages/StaffApplicationPage";
+import EmpanelledFacilitiesPage from "./pages/EmpanelledFacilitiesPage";
 import HealthFacilityAccessPanel from "./components/HealthFacilityAccessPanel";
 import {
   RIGHT_EMPANELMENT_VIEW,
@@ -17,6 +18,7 @@ import {
   ROUTE_HOME,
   ROUTE_STAFF_APPLICATION,
   ROUTE_STAFF_APPLICATIONS,
+  ROUTE_STAFF_FACILITIES,
   ROUTE_TRACK,
 } from "./constants";
 
@@ -36,6 +38,7 @@ const DEFAULT_CONFIG = {
   // the HIB part: IMIS login and rights
   "core.Router": [
     { path: ROUTE_STAFF_APPLICATIONS, component: StaffApplicationsPage, requiredRights: [RIGHT_EMPANELMENT_VIEW] },
+    { path: ROUTE_STAFF_FACILITIES, component: EmpanelledFacilitiesPage, requiredRights: [RIGHT_EMPANELMENT_VIEW] },
     { path: ROUTE_STAFF_APPLICATION + "/:uuid", component: StaffApplicationPage, requiredRights: [RIGHT_EMPANELMENT_VIEW] },
   ],
   "core.MainMenu": [{ name: "EmpanelmentMainMenu", component: EmpanelmentMainMenu }],

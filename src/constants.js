@@ -17,5 +17,6 @@ export const ROUTE_APPLICATION = "empanelment/application";
 export const ROUTE_TRACK = "empanelment/track";
 export const ROUTE_STAFF_APPLICATIONS = "empanelment/staff/applications";
 export const ROUTE_STAFF_APPLICATION = "empanelment/staff/application";
+export const ROUTE_STAFF_FACILITIES = "empanelment/staff/facilities";
 
 export const STATUS_COLORS = { D: "default", S: "primary", U: "primary", R: "secondary", A: "default", X: "secondary" };

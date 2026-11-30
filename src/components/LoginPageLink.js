@@ -7,17 +7,22 @@ import { ROUTE_HOME } from "../constants";
 export default function LoginPageLink() {
   const history = useHistory();
   const { formatMessage } = useTranslations("empanelment");
+  // hidden on the login page for now: remove the `false &&` to show the empanelment link again
   return (
-    <Box mt={2}>
-      <Divider />
-      <Box mt={2} textAlign="center">
-        <Typography variant="caption" color="textSecondary" component="div" gutterBottom>
-          {formatMessage("loginLink.hint")}
-        </Typography>
-        <Button fullWidth variant="outlined" color="primary" onClick={() => history.push(`/${ROUTE_HOME}`)}>
-          {formatMessage("loginLink")}
-        </Button>
-      </Box>
-    </Box>
+    <>
+      {false && (
+        <Box mt={2}>
+          <Divider />
+          <Box mt={2} textAlign="center">
+            <Typography variant="caption" color="textSecondary" component="div" gutterBottom>
+              {formatMessage("loginLink.hint")}
+            </Typography>
+            <Button fullWidth variant="outlined" color="primary" onClick={() => history.push(`/${ROUTE_HOME}`)}>
+              {formatMessage("loginLink")}
+            </Button>
+          </Box>
+        </Box>
+      )}
+    </>
   );
 }

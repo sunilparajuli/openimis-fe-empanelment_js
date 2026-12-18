@@ -60,16 +60,3 @@ export async function api(path, { method = "GET", body, form, auth = true } = {}
   }
   return data;
 }
-
-// the staff GraphQL API (IMIS login)
-export async function staffGraphql(query, variables) {
-  const response = await fetch(`${baseApiUrl}/graphql`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, variables }),
-  });
-  const data = await response.json();
-  if (data.errors && data.errors.length) throw new Error(data.errors[0].message);
-  return data.data;
-}

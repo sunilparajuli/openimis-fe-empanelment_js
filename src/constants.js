@@ -36,3 +36,23 @@ export const ROUTE_STAFF_FACILITY = "empanelment/staff/facility";
 export const STATUS_COLORS = { D: "default", S: "primary", U: "primary", R: "secondary", A: "default", X: "secondary" };
 
 export const hasRight = (rights, right) => (rights || []).map(String).includes(String(right));
+
+// the contract filter of the empanelled facilities (the contract of the facility in openIMIS)
+export const CONTRACT_FILTERS = ["ending", "ended", "none"];
+export const DEFAULT_CONTRACT_WINDOW_DAYS = 60;
+
+const DAY = 24 * 60 * 60 * 1000;
+const dayOf = (iso) => new Date(`${String(iso).slice(0, 10)}T00:00:00`);
+const today = () => new Date(new Date().toDateString());
+/** Days from today to an ISO date (negative: past). */
+export const daysUntil = (iso) => (iso ? Math.round((dayOf(iso) - today()) / DAY) : null);
+const isoOf = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** An ISO date (YYYY-MM-DD) moved by a number of days. */
+export const addDays = (iso, days) => {
+  const d = dayOf(iso);
+  d.setDate(d.getDate() + days);
+  return isoOf(d);
+};
+/** Today in the local time of the browser (not UTC). */
+export const todayIso = () => isoOf(new Date());

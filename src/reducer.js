@@ -93,6 +93,10 @@ export const reducer = (state = initialState, action) => {
     }
     case "EMPANELMENT_APPLICATION_ERR":
       return { ...state, fetchingApplication: false, errorApplication: formatServerError(action.payload) };
+    case "EMPANELMENT_APPLICATION_REFRESH_RESP": {
+      const application = normalizeApplication(action.payload.data?.empanelmentApplication);
+      return application ? { ...state, application } : state;
+    }
     case "EMPANELMENT_APPLICATION_CLEAR":
       return {
         ...state,

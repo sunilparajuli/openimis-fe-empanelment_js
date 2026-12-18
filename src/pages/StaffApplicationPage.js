@@ -13,7 +13,7 @@ import {
   useTranslations,
   withHistory,
 } from "@openimis/fe-core";
-import { clearApplication, decideApplication, fetchApplication } from "../actions";
+import { clearApplication, decideApplication, fetchApplication, refreshApplication } from "../actions";
 import { ApplicationDocumentsPanel, ApplicationHistoryPanel, ApplicationMasterPanel } from "../components/ApplicationPanels";
 import DecisionDialog from "../components/DecisionDialog";
 import { DECISIONS, hasRight, MODULE_NAME, RIGHT_EMPANELMENT_DECIDE, ROUTE_STAFF_FACILITY } from "../constants";
@@ -48,8 +48,14 @@ const StaffApplicationPage = ({ classes, history, match }) => {
       fromFacilities ? "empanelment.route.facilities" : "empanelment.route.applications",
     );
 
-  const confirm = async (d, remarks, hfCode) => {
-    const response = await dispatch(decideApplication(uuid, d.action, remarks, hfCode));
+  // fresh signed document links for the preview (they are valid a few minutes); answers the application as GraphQL has it
+  const refresh = async () => {
+    const response = await dispatch(refreshApplication(modulesManager, uuid));
+    return response?.payload?.data?.empanelmentApplication || null;
+  };
+
+  const confirm = async (d, remarks, hfCode, contract) => {
+    const response = await dispatch(decideApplication(uuid, d.action, remarks, hfCode, contract));
     const result = response?.payload?.data?.decideEmpanelmentApplication;
     if (result?.success) setDecision(null);
   };
@@ -91,6 +97,7 @@ const StaffApplicationPage = ({ classes, history, match }) => {
           HeadPanel={ApplicationMasterPanel}
           Panels={[ApplicationDocumentsPanel, ApplicationHistoryPanel]}
           readOnly
+          onRefresh={refresh}
           onEditedChanged={() => {}}
         />
       )}

@@ -1,12 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import {
-  Chip, Grid, Link, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography,
+  Button, Chip, Grid, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography,
 } from "@material-ui/core";
+import { Visibility as PreviewIcon } from "@material-ui/icons";
 import { Alert } from "@material-ui/lab";
 import { withTheme, withStyles } from "@material-ui/core/styles";
 import { combine, TextInput, useModulesManager, useTranslations } from "@openimis/fe-core";
 import { MODULE_NAME, STATUS_COLORS } from "../constants";
 import { isExpired } from "./FacilitySearcher";
+import DocumentPreviewDialog from "./DocumentPreviewDialog";
 
 const styles = (theme) => ({
   paper: theme.paper.paper,
@@ -76,6 +78,26 @@ const _ApplicationMasterPanel = ({ classes, edited }) => {
         label="staff.submitted"
         value={edited.submittedAt ? formatDateFromISO(edited.submittedAt) : ""}
       />
+      <ReadOnly
+        classes={classes}
+        label="contract.current"
+        value={
+          edited.hfContractEnd
+            ? `${edited.hfContractStart ? formatDateFromISO(edited.hfContractStart) : "?"} – ${formatDateFromISO(
+                edited.hfContractEnd,
+              )}`
+            : edited.hfCode
+            ? formatMessage("contract.noneInImis")
+            : ""
+        }
+      />
+      {edited.contractEnd && (
+        <ReadOnly
+          classes={classes}
+          label="contract.granted"
+          value={`${formatDateFromISO(edited.contractStart)} – ${formatDateFromISO(edited.contractEnd)}`}
+        />
+      )}
       {PROFILE.map(([field, label]) => (
         <ReadOnly key={field} classes={classes} label={label} value={edited[field]} />
       ))}
@@ -84,9 +106,10 @@ const _ApplicationMasterPanel = ({ classes, edited }) => {
 };
 
 /** The documents the applicant uploaded, with their validity. */
-const _ApplicationDocumentsPanel = ({ classes, edited }) => {
+const _ApplicationDocumentsPanel = ({ classes, edited, onRefresh }) => {
   const modulesManager = useModulesManager();
   const { formatMessage, formatDateFromISO } = useTranslations(MODULE_NAME, modulesManager);
+  const [previewing, setPreviewing] = useState(null);
   if (!edited) return null;
   return (
     <Paper className={classes.paper}>
@@ -108,17 +131,14 @@ const _ApplicationDocumentsPanel = ({ classes, edited }) => {
               <TableCell align="right">{formatMessage("staff.size")}</TableCell>
               <TableCell>{formatMessage("documents.validUntil")}</TableCell>
               <TableCell>{formatMessage("staff.details")}</TableCell>
+              <TableCell align="right" />
             </TableRow>
           </TableHead>
           <TableBody>
             {edited.documents.map((d) => (
-              <TableRow key={d.uuid}>
+              <TableRow key={d.uuid} hover style={{ cursor: "pointer" }} onClick={() => setPreviewing(d)}>
                 <TableCell>{d.typeName}</TableCell>
-                <TableCell>
-                  <Link href={d.downloadUrl} target="_blank" rel="noopener noreferrer">
-                    {d.originalName}
-                  </Link>
-                </TableCell>
+                <TableCell>{d.originalName}</TableCell>
                 <TableCell align="right">{Math.round((d.size || 0) / 1024)} KB</TableCell>
                 <TableCell>
                   {d.validUntil ? formatDateFromISO(d.validUntil) : ""}
@@ -131,10 +151,31 @@ const _ApplicationDocumentsPanel = ({ classes, edited }) => {
                     .map(([k, v]) => `${k}: ${v}`)
                     .join(" · ")}
                 </TableCell>
+                <TableCell align="right">
+                  <Button
+                    size="small"
+                    color="primary"
+                    startIcon={<PreviewIcon />}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPreviewing(d);
+                    }}
+                  >
+                    {formatMessage("preview.open")}
+                  </Button>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
+      )}
+      {previewing && (
+        <DocumentPreviewDialog
+          documents={edited.documents}
+          initial={previewing}
+          onRefresh={onRefresh}
+          onClose={() => setPreviewing(null)}
+        />
       )}
     </Paper>
   );

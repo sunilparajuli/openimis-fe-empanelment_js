@@ -9,7 +9,7 @@ import {
   useDebounceCb,
   withModulesManager,
 } from "@openimis/fe-core";
-import { APPLICATION_TYPES, CATEGORIES, MODULE_NAME, STATUSES } from "../constants";
+import { APPLICATION_TYPES, CATEGORIES, CONTRACT_FILTERS, DEFAULT_CONTRACT_WINDOW_DAYS, MODULE_NAME, STATUSES } from "../constants";
 
 const styles = (theme) => ({
   form: {
@@ -26,9 +26,11 @@ const gqlString = (v) => JSON.stringify(v);
 
 /**
  * The filters of the empanelment lists. `withStatus`: the review queue filters on the status, the empanelled
- * facilities are always approved.
+ * facilities are always approved. `withContract`: the empanelled facilities also filter on the contract of the facility
+ * in openIMIS (ending within the renewal window, ended, none).
  */
-const ApplicationFilters = ({ classes, filters, onChangeFilters, modulesManager, withStatus = true }) => {
+const ApplicationFilters = ({ classes, filters, onChangeFilters, modulesManager, withStatus = true, withContract = false }) => {
+  const window = modulesManager.getConf("fe-empanelment", "contractRenewalWindowDays", DEFAULT_CONTRACT_WINDOW_DAYS);
   const onSearch = useDebounceCb(
     (value) =>
       onChangeFilters([{ id: "search", value, filter: value?.trim() ? `search: ${gqlString(value.trim())}` : null }]),
@@ -37,6 +39,15 @@ const ApplicationFilters = ({ classes, filters, onChangeFilters, modulesManager,
 
   const onConstant = (id) => (value) =>
     onChangeFilters([{ id, value, filter: value ? `${id}: ${gqlString(value)}` : null }]);
+
+  const onContract = (value) =>
+    onChangeFilters([
+      {
+        id: "contract",
+        value,
+        filter: value ? `contract: ${gqlString(value)}${value === "ending" ? `, contractDays: ${window}` : ""}` : null,
+      },
+    ]);
 
   return (
     <section className={classes.form}>
@@ -103,6 +114,23 @@ const ApplicationFilters = ({ classes, filters, onChangeFilters, modulesManager,
             </Grid>
           }
         />
+        {withContract && (
+          <ControlledField
+            module={MODULE_NAME}
+            id="ApplicationFilters.contract"
+            field={
+              <Grid item xs={12} sm={6} md={3} className={classes.item}>
+                <ConstantBasedPicker
+                  module={MODULE_NAME}
+                  label="contract.filter"
+                  constants={CONTRACT_FILTERS}
+                  value={filters?.contract?.value || null}
+                  onChange={onContract}
+                />
+              </Grid>
+            }
+          />
+        )}
       </Grid>
     </section>
   );

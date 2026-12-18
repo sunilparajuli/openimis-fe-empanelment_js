@@ -4,12 +4,12 @@ import { Button, Chip, Tooltip } from "@material-ui/core";
 import { Tab as TabIcon } from "@material-ui/icons";
 import { Searcher, useModulesManager, useTranslations } from "@openimis/fe-core";
 import { fetchFacilitySummaries } from "../actions";
-import { MODULE_NAME } from "../constants";
+import { daysUntil, DEFAULT_CONTRACT_WINDOW_DAYS, MODULE_NAME } from "../constants";
 import ApplicationFilters from "./ApplicationFilters";
 import { facilityLabel, filtersToQueryParams } from "./ApplicationSearcher";
 
-// the empanelled facilities are all approved: no status filter
-const FacilityFilters = (props) => <ApplicationFilters {...props} withStatus={false} />;
+// the empanelled facilities are all approved: no status filter, but a filter on the contract of the facility
+const FacilityFilters = (props) => <ApplicationFilters {...props} withStatus={false} withContract />;
 
 const location = (a) => [a.provinceName, a.districtName, a.localLevelName].filter(Boolean).join(" / ");
 export const isExpired = (d) => !!d.validUntil && new Date(d.validUntil) < new Date(new Date().toDateString());
@@ -23,6 +23,29 @@ const FacilitySearcher = ({ cacheFiltersKey, onDoubleClick }) => {
     (s) => s.empanelment,
   );
 
+  const window = modulesManager.getConf("fe-empanelment", "contractRenewalWindowDays", DEFAULT_CONTRACT_WINDOW_DAYS);
+
+  // the end of the contract of the facility in openIMIS, flagged when it has ended or ends within the renewal window
+  const contractEnd = (a) => {
+    if (!a.hfContractEnd) return formatMessage("contract.none");
+    const days = daysUntil(a.hfContractEnd);
+    let chip = null;
+    if (days < 0) chip = <Chip size="small" color="secondary" label={formatMessage("contract.ended")} />;
+    else if (days <= window)
+      chip = (
+        <Chip
+          size="small"
+          style={{ background: "#ed6c02", color: "#fff" }}
+          label={formatMessageWithValues("contract.endsInDays", { days })}
+        />
+      );
+    return (
+      <span style={{ whiteSpace: "nowrap" }}>
+        {formatDateFromISO(a.hfContractEnd)} {chip}
+      </span>
+    );
+  };
+
   const fetch = useCallback((prms) => dispatch(fetchFacilitySummaries(modulesManager, prms)), [modulesManager]);
 
   const headers = () => [
@@ -30,18 +53,28 @@ const FacilitySearcher = ({ cacheFiltersKey, onDoubleClick }) => {
     "staff.category",
     "facilities.location",
     "facilities.empanelledOn",
+    "contract.endColumn",
     "staff.documents",
     "facilities.expiredDocuments",
     "",
   ];
 
-  const sorts = () => [["name", true], ["category", true], null, ["decided_at", false], null, null];
+  const sorts = () => [
+    ["name", true],
+    ["category", true],
+    null,
+    ["decided_at", false],
+    ["hf_contract_end", true],
+    null,
+    null,
+  ];
 
   const itemFormatters = () => [
     (a) => facilityLabel(a),
     (a) => formatMessage(`category.${a.category}`),
     (a) => location(a),
     (a) => (a.decidedAt ? formatDateFromISO(a.decidedAt) : ""),
+    contractEnd,
     (a) => (a.documents || []).length,
     (a) => {
       const expired = (a.documents || []).filter(isExpired).length;

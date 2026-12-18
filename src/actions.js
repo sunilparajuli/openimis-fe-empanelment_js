@@ -24,6 +24,8 @@ const FACILITY_SUMMARY_PROJECTION = [
   "category",
   "applicationType",
   "decidedAt",
+  "hfContractStart",
+  "hfContractEnd",
   "provinceName",
   "districtName",
   "localLevelName",
@@ -35,7 +37,7 @@ const APPLICATION_FULL_PROJECTION = `
   uuid applicationNo applicationType category status name hfCode applicantEmail applicantPhone reviewerRemarks
   provinceName districtName localLevelName ward contactNumber officialEmail focalPersonName focalPersonPhone panNumber
   bankName bankBranchName bankAccountName bankAccountNumber approvedBeds submittedAt decidedAt
-  problems checklist
+  problems checklist contractStart contractEnd hfContractStart hfContractEnd
   documents { uuid typeCode typeName originalName size validUntil extra downloadUrl }
   events { action toStatus reviewerName remarks createdAt }
 `;
@@ -64,19 +66,38 @@ export function fetchApplication(mm, uuid) {
   );
 }
 
+// fresh signed document links, without clearing the page (the document preview stays open)
+export function refreshApplication(mm, uuid) {
+  return graphqlWithVariables(
+    `query ($uuid: UUID!) { empanelmentApplication(uuid: $uuid) { ${APPLICATION_FULL_PROJECTION} } }`,
+    { uuid },
+    "EMPANELMENT_APPLICATION_REFRESH",
+  );
+}
+
 export function clearApplication() {
   return (dispatch) => dispatch({ type: "EMPANELMENT_APPLICATION_CLEAR" });
 }
 
 // start_review, return, approve or reject. hfCode: the health facility an approved application belongs to.
-export function decideApplication(uuid, action, remarks, hfCode) {
+// contract ({ start, end }, ISO dates): approval, the contract period written on the facility of openIMIS.
+export function decideApplication(uuid, action, remarks, hfCode, contract) {
   return graphqlWithVariables(
-    `mutation ($uuid: UUID!, $action: String!, $remarks: String, $hfCode: String) {
-      decideEmpanelmentApplication(uuid: $uuid, action: $action, remarks: $remarks, hfCode: $hfCode) {
+    `mutation ($uuid: UUID!, $action: String!, $remarks: String, $hfCode: String, $contractStart: Date,
+               $contractEnd: Date) {
+      decideEmpanelmentApplication(uuid: $uuid, action: $action, remarks: $remarks, hfCode: $hfCode,
+                                   contractStart: $contractStart, contractEnd: $contractEnd) {
         success message application { ${APPLICATION_FULL_PROJECTION} }
       }
     }`,
-    { uuid, action, remarks: remarks || null, hfCode: hfCode || null },
+    {
+      uuid,
+      action,
+      remarks: remarks || null,
+      hfCode: hfCode || null,
+      contractStart: contract?.start || null,
+      contractEnd: contract?.end || null,
+    },
     "EMPANELMENT_DECIDE",
   );
 }
